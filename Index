@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hafalan Play — Juz 30 | Benerin ayat yang suka ketuker</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (UI) + Amiri & Scheherazade New (Mushaf Arab) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            arabic: ['"Amiri"', '"Scheherazade New"', 'serif'],
+          },
+          boxShadow: {
+            'chunky-green': '0 5px 0 0 #4d7c0f',
+            'chunky-green-sm': '0 3px 0 0 #4d7c0f',
+            'chunky-amber': '0 4px 0 0 #b45309',
+            'chunky-slate': '0 4px 0 0 #cbd5e1',
+            'chunky-red': '0 4px 0 0 #b91c1c',
+            'card-soft': '0 8px 24px -6px rgba(15, 23, 42, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       BASE & CUSTOM ANIMATIONS
+       ===================================================================== */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: linear-gradient(160deg, #e2e8f0 0%, #cbd5e1 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    /* Font Arab mushaf yang rapi & tidak terpotong harakatnya */
+    .font-mushaf {
+      font-family: 'Amiri', 'Scheherazade New', serif;
+      line-height: 2.35;
+      font-feature-settings: "liga" 1, "calt" 1;
+    }
+
+    .font-mushaf-tile {
+      font-family: 'Amiri', 'Scheherazade New', serif;
+      line-height: 1.85;
+    }
+
+    /* Animasi mengambang & berkedip untuk Avatar Bot */
+    @keyframes botFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bot-float {
+      animation: botFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes botBlink {
+      0%, 44%, 48%, 100% { transform: scaleY(1); }
+      46% { transform: scaleY(0.12); }
+    }
+    .bot-eyes {
+      transform-origin: center 58px;
+      animation: botBlink 4.2s infinite;
+    }
+
+    /* Animasi awan bergerak lembut */
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+    .animate-cloud-slow {
+      animation: cloudDrift 9s ease-in-out infinite;
+    }
+    .animate-cloud-slower {
+      animation: cloudDrift 13s ease-in-out infinite reverse;
+    }
+
+    /* Animasi target kata di mushaf */
+    @keyframes targetPulse {
+      0%, 100% {
+        background-color: rgba(132, 204, 22, 0.24);
+        box-shadow: 0 0 0 2px rgba(101, 163, 13, 0.35);
+      }
+      50% {
+        background-color: rgba(132, 204, 22, 0.44);
+        box-shadow: 0 0 0 4px rgba(101, 163, 13, 0.2);
+      }
+    }
+    .word-target-pulse {
+      animation: targetPulse 1.4s ease-in-out infinite;
+    }
+
+    /* Animasi kartu salah (shake) */
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+    .animate-shake {
+      animation: cardShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Animasi Hint bercahaya emas-hijau */
+    @keyframes hintGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 3px #facc15, 0 0 18px 2px rgba(250, 204, 21, 0.75);
+        transform: scale(1.02);
+      }
+      50% {
+        box-shadow: 0 0 0 5px #84cc16, 0 0 24px 6px rgba(132, 204, 22, 0.8);
+        transform: scale(1.05);
+      }
+    }
+    .animate-hint-glow {
+      animation: hintGlow 0.9s ease-in-out infinite;
+      background-color: #fef9c3 !important;
+      border-color: #84cc16 !important;
+    }
+
+    /* Animasi skor melayang (+10, +12, dst) */
+    @keyframes floatScore {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+    }
+    .animate-float-score {
+      animation: floatScore 0.95s ease-out forwards;
+    }
+
+    /* Animasi pop-up Combo x5! / x10! */
+    @keyframes comboPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-6deg); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(2deg); }
+      35% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      80% { opacity: 1; transform: translate(-50%, -58%) scale(1.02); }
+      100% { opacity: 0; transform: translate(-50%, -75%) scale(0.85); }
+    }
+    .animate-combo-pop {
+      animation: comboPop 1.35s cubic-bezier(.17,.89,.32,1.28) forwards;
+    }
+
+    /* Animasi kata baru masuk ke mushaf */
+    @keyframes wordReveal {
+      0% { transform: scale(1.22); color: #4d7c0f; }
+      100% { transform: scale(1); color: #1e293b; }
+    }
+    .animate-word-reveal {
+      animation: wordReveal 0.35s ease-out forwards;
+    }
+
+    /* Animasi bintang kemenangan */
+    @keyframes starPop {
+      0% { opacity: 0; transform: scale(0.2) rotate(-35deg); }
+      65% { opacity: 1; transform: scale(1.22) rotate(8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .animate-star-pop {
+      animation: starPop 0.65s cubic-bezier(.17,.89,.32,1.28) forwards;
+    }
+
+    /* Animasi hati hilang */
+    @keyframes heartPop {
+      0% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart-lost {
+      animation: heartPop 0.35s ease-out;
+    }
+
+    /* Efek tombol 3D saat ditekan */
+    .btn-chunky {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-chunky:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.2) !important;
+    }
+
+    /* Scrollbar rapi untuk area mushaf & daftar surat */
+    .soft-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .soft-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+
+    /* Text stroke untuk logo ceria */
+    .logo-title-stroke {
+      -webkit-text-stroke: 2px #1e3a8a;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #1e3a8a;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center sm:p-4 md:p-6">
+
+  <!-- =====================================================================
+       APP SHELL CONTAINER (Mobile full-bleed, Tablet/Desktop framed card)
+       ===================================================================== -->
+  <div id="appShell" class="relative w-full max-w-[540px] h-[100dvh] sm:h-[min(92dvh,860px)] bg-sky-100 sm:rounded-[32px] sm:shadow-2xl sm:border-[6px] sm:border-slate-900/90 overflow-hidden flex flex-col">
+
+    <!-- Latar belakang langit & bukit hijau persisten untuk layar Login, Profil, Menu -->
+    <div id="scenicBg" class="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-gradient-to-b from-[#7dd3fc] via-[#bae6fd] to-[#e0f2fe]">
+      <!-- Awan 1 -->
+      <svg class="animate-cloud-slow absolute top-8 left-4 w-24 h-12 opacity-90" viewBox="0 0 120 60" fill="none">
+        <path d="M25 48H95C105 48 112 41 112 32C112 24 106 18 98 17C95 8 86 2 75 2C65 2 57 7 53 15C50 13 46 12 42 12C30 12 21 21 21 32C13 33 8 39 8 45C8 47 16 48 25 48Z" fill="white"/>
+      </svg>
+      <!-- Awan 2 -->
+      <svg class="animate-cloud-slower absolute top-16 right-5 w-20 h-10 opacity-80" viewBox="0 0 120 60" fill="none">
+        <path d="M25 48H95C105 48 112 41 112 32C112 24 106 18 98 17C95 8 86 2 75 2C65 2 57 7 53 15C50 13 46 12 42 12C30 12 21 21 21 32C13 33 8 39 8 45C8 47 16 48 25 48Z" fill="white"/>
+      </svg>
+      <!-- Awan 3 -->
+      <svg class="animate-cloud-slow absolute top-44 left-1/3 w-16 h-8 opacity-60" viewBox="0 0 120 60" fill="none">
+        <path d="M25 48H95C105 48 112 41 112 32C112 24 106 18 98 17C95 8 86 2 75 2C65 2 57 7 53 15C50 13 46 12 42 12C30 12 21 21 21 32C13 33 8 39 8 45C8 47 16 48 25 48Z" fill="white"/>
+      </svg>
+      <!-- Perbukitan Hijau -->
+      <svg class="absolute bottom-0 left-0 w-full h-56 sm:h-64" viewBox="0 0 540 240" preserveAspectRatio="none">
+        <!-- Bukit jauh biru-hijau -->
+        <path d="M0 110 Q140 50 280 105 T540 90 L540 240 L0 240 Z" fill="#93c5fd" opacity="0.55"/>
+        <!-- Semak tengah -->
+        <path d="M0 148 Q120 115 260 142 T540 132 L540 240 L0 240 Z" fill="#4ade80" opacity="0.55"/>
+        <!-- Bukit hijau utama -->
+        <path d="M-20 165 Q160 120 330 162 T560 150 L560 240 L-20 240 Z" fill="#65a30d"/>
+        <!-- Bukit hijau terang depan -->
+        <path d="M-10 198 Q180 158 370 192 T550 182 L550 240 L-10 240 Z" fill="#84cc16"/>
+      </svg>
+    </div>
+
+    <!-- ===================================================================
+         SCREEN 1: LAYAR LOGIN ("Masuk dulu yuk")
+         =================================================================== -->
+    <section id="screen-login" class="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-6 overflow-y-auto soft-scroll">
+      <!-- Tombol suara pojok kanan atas -->
+      <button onclick="toggleMute()" class="sound-toggle-btn absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white shadow-md flex items-center justify-center text-slate-700 transition active:scale-95" title="Suara" aria-label="Atur suara"></button>
+
+      <!-- Logo Original Ceria -->
+      <div class="mb-5 flex flex-col items-center select-none">
+        <div id="loginLogoContainer"></div>
+      </div>
+
+      <!-- Kartu Form Login -->
+      <div class="w-full max-w-[390px] bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-card-soft border-2 border-white">
+        <h2 class="text-center text-xl font-extrabold text-slate-800 mb-1">Masuk dulu yuk</h2>
+        <p class="text-center text-xs font-medium text-slate-500 mb-5">Mulai petualangan hafalan Juz 30 yang seru!</p>
+
+        <form id="loginForm" class="space-y-3.5" novalidate>
+          <div>
+            <label for="inputName" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pemain / Email</label>
+            <input
+              id="inputName"
+              type="text"
+              autocomplete="username"
+              placeholder="contoh: Aisyah atau aisyah@mail.com"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-lime-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800 placeholder:text-slate-400 transition"
+              required
+            />
+            <p id="loginNameError" class="hidden text-xs font-semibold text-rose-500 mt-1">Yuk isi nama pemain atau email dulu ya!</p>
+          </div>
+
+          <div>
+            <label for="inputPhone" class="block text-xs font-bold text-slate-700 mb-1.5">Password / Nomor HP <span class="font-normal text-slate-400">(opsional)</span></label>
+            <input
+              id="inputPhone"
+              type="text"
+              placeholder="08xxxxxxxxxx"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-lime-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800 placeholder:text-slate-400 transition"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn-chunky w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-b from-lime-500 to-lime-600 hover:from-lime-400 hover:to-lime-500 text-white font-extrabold text-base shadow-chunky-green tracking-wide cursor-pointer"
+          >
+            Masuk
+          </button>
+        </form>
+
+        <p class="mt-4 text-center text-[11px] leading-relaxed text-slate-500 font-medium">
+          Belum punya akun? Langsung isi aja, akun otomatis dibuat.<br />
+          Progres main disimpan di browser perangkat ini.
+        </p>
+
+        <!-- Daftar akun tersimpan sebelumnya (jika ada) -->
+        <div id="savedAccountsBox" class="hidden mt-4 pt-3.5 border-t border-slate-100">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-2">Atau lanjutkan akun di perangkat ini</p>
+          <div id="savedAccountsList" class="flex flex-wrap justify-center gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 2: LAYAR PROFIL & KUSTOMISASI AVATAR
+         =================================================================== -->
+    <section id="screen-profile" class="hidden relative z-10 flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar Profil -->
+      <div class="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+        <button onclick="openLogoutModal()" class="px-3 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-700 text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95" title="Ganti akun">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+          <span>Ganti</span>
+        </button>
+
+        <!-- Badge Koin & Bintang -->
+        <div class="flex items-center gap-2">
+          <div class="bg-white/95 px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1.5 border border-amber-100">
+            <span class="w-5 h-5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-[11px] font-black text-amber-900 shadow-inner">★</span>
+            <span id="profileStarsCount" class="text-sm font-extrabold text-slate-800">0</span>
+          </div>
+          <div class="bg-white/95 px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1.5 border border-yellow-100">
+            <span class="w-5 h-5 rounded-full bg-gradient-to-br from-yellow-300 to-amber-400 border border-amber-500 flex items-center justify-center text-[10px] font-black text-amber-900">C</span>
+            <span id="profileCoinsCount" class="text-sm font-extrabold text-slate-800">0</span>
+          </div>
+          <button onclick="toggleMute()" class="sound-toggle-btn w-9 h-9 rounded-full bg-white/90 hover:bg-white shadow-sm flex items-center justify-center text-slate-700 transition active:scale-95" aria-label="Atur suara"></button>
+        </div>
+      </div>
+
+      <!-- Konten Profil Scrollable -->
+      <div class="flex-1 overflow-y-auto soft-scroll px-4 pb-6">
+        <!-- Mini Logo -->
+        <div class="flex justify-center my-1">
+          <div id="profileLogoContainer" class="scale-[0.82] origin-center -my-2"></div>
+        </div>
+
+        <!-- Kartu Utama Kustomisasi -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 shadow-card-soft border-2 border-white">
+          <!-- Info Nama & Avatar Preview -->
+          <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+            <div id="profileAvatarPreview" class="w-24 h-24 shrink-0 rounded-3xl bg-gradient-to-b from-sky-50 to-indigo-50 border-2 border-sky-100 flex items-center justify-center shadow-inner overflow-visible">
+              <!-- SVG Avatar Bot dirender lewat JS -->
+            </div>
+            <div class="min-w-0 flex-1">
+              <h2 id="profilePlayerName" class="text-xl font-extrabold text-slate-800 truncate">Aisyah</h2>
+              <div class="inline-flex items-center gap-1 mt-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">
+                <span>🔒</span>
+                <span>Nama sudah terkunci</span>
+              </div>
+              <p id="profilePlayerSubtitle" class="text-xs text-slate-400 font-medium mt-1.5 truncate"></p>
+            </div>
+          </div>
+
+          <!-- Pilihan Warna Bot (8 warna) -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Warna Bot</span>
+              <span id="selectedColorName" class="text-xs font-bold text-lime-600">Ungu</span>
+            </div>
+            <div id="colorPickerGrid" class="grid grid-cols-8 gap-2">
+              <!-- Dirender via JS -->
+            </div>
+          </div>
+
+          <!-- Pilihan Topi (6 opsi SVG) -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Topi</span>
+              <span id="selectedHatName" class="text-xs font-bold text-lime-600">Tanpa</span>
+            </div>
+            <div id="hatPickerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+              <!-- Dirender via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Mulai Juz 30 & Keluar -->
+        <div class="mt-4 space-y-2.5">
+          <button
+            onclick="goToMenu()"
+            class="btn-chunky w-full py-4 rounded-2xl bg-gradient-to-b from-lime-500 to-lime-600 hover:from-lime-400 hover:to-lime-500 text-white font-extrabold text-lg shadow-chunky-green flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Mulai Juz 30</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </button>
+
+          <button
+            onclick="openLogoutModal()"
+            class="w-full py-2.5 rounded-2xl bg-white/80 hover:bg-white text-rose-600 font-bold text-xs shadow-sm transition cursor-pointer"
+          >
+            Keluar akun
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 3: LAYAR MENU JUZ 30 (AN-NABA – AN-NAS)
+         =================================================================== -->
+    <section id="screen-menu" class="hidden relative z-10 flex-1 flex flex-col overflow-hidden">
+      <!-- Header Menu -->
+      <div class="px-4 pt-3.5 pb-2.5 bg-gradient-to-b from-sky-200/80 to-transparent">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <!-- Avatar Mini + Nama (Klik kembali ke Profil) -->
+          <button onclick="goToProfile()" class="flex items-center gap-2 bg-white/95 hover:bg-white pr-3.5 pl-1.5 py-1 rounded-full shadow-sm border border-white transition active:scale-95 cursor-pointer" title="Ubah avatar">
+            <div id="menuAvatarMini" class="w-9 h-9 rounded-full bg-sky-50 flex items-center justify-center overflow-hidden"></div>
+            <div class="text-left leading-tight">
+              <div id="menuPlayerName" class="text-xs font-extrabold text-slate-800 max-w-[110px] truncate">Aisyah</div>
+              <div class="text-[10px] font-bold text-lime-600">Edit Avatar</div>
+            </div>
+          </button>
+
+          <!-- Statistik Bintang, Koin & Mute -->
+          <div class="fl
